@@ -312,6 +312,15 @@
     .stats .stat b,.skl i,body:not(.fx-done) .grid .card{animation:none}
     .rv{opacity:1;transform:none;clip-path:none;transition:none}
   }
+
+  /* ============ v12 — Verge/Polygon dial-up (one notch, tokens unchanged) ============ */
+  h1{letter-spacing:-.03em;line-height:.92;text-shadow:.045em .045em 0 rgba(219,82,187,.32)}
+  section.kind h3::before{content:'';display:inline-block;width:.42em;height:.78em;margin-right:.28em;
+    background:var(--accent);transform:skewX(-14deg);vertical-align:-.06em}
+  #toc h2::before{content:'';display:inline-block;width:.42em;height:.78em;margin-right:.28em;
+    background:var(--accent2);transform:skewX(-14deg);vertical-align:-.06em}
+  .sec-chip{clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
+  .stats .stat{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
 </style>
 </head>
 <body>
@@ -612,7 +621,7 @@ buildHouse();
   /* 3D tilt (Liu #1): subtle, fine pointers only */
   if (!reduce && window.matchMedia('(pointer: fine)').matches){
     document.addEventListener('mousemove', function(e){
-      var c = e.target.closest ? e.target.closest('.card') : null;
+      var c = e.target.closest ? e.target.closest('.card, .plate') : null;
       document.querySelectorAll('.card.tilting').forEach(function(o){ if (o !== c){ o.style.transform=''; o.classList.remove('tilting'); } });
       if (!c) return;
       var r = c.getBoundingClientRect();
