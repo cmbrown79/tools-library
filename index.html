@@ -314,6 +314,8 @@
   @media (max-width:1000px){ .card.opener{grid-template-columns:84px minmax(0,1fr) 128px} .card.opener .rank{font-size:52px} .card.opener .score b{font-size:38px} .card.r2 .score b,.card.r3 .score b{font-size:32px} }
 
   /* ============ v18 — entry detail view ============ */
+  #dprobe{position:fixed;left:10px;bottom:10px;z-index:99;background:#0d1b21;border:1px solid var(--accent);color:var(--accent);font-family:SoftwareTester7,monospace;font-size:10px;letter-spacing:.12em;padding:5px 9px}
+
   .card{cursor:pointer}
   .card::after{content:'DETAIL +';position:absolute;right:10px;bottom:8px;font-family:SoftwareTester7,monospace;
     font-size:9.5px;letter-spacing:.16em;color:var(--faint);opacity:.55}
@@ -702,6 +704,7 @@ buildHouse();
 </script>
 
 <div id="dback"></div>
+<div id="dprobe">DETAIL: BOOT</div>
 <div id="detail" aria-hidden="true"><div id="dpanel" role="dialog" aria-modal="true"></div></div>
 
 <script>
@@ -716,6 +719,7 @@ buildHouse();
   const grade = d => (tot(d) + (d.P*5 + d.F)/100).toFixed(1);
   const back = document.getElementById('dback'), det = document.getElementById('detail'),
         panel = document.getElementById('dpanel');
+  const probe = document.getElementById('dprobe'); if(probe) probe.textContent = 'DETAIL: READY';
   function openDetail(i){
     const d = DATA[i]; if(!d) return;
     const peers = DATA.filter(x => x.cluster === d.cluster)
@@ -733,6 +737,7 @@ buildHouse();
       <div class="d-sec">Its peer cluster \u2014 ${esc(d.cluster)}</div>
       <div class="d-peers">${peers.map(p => `<div class="${p === d ? 'me' : ''}"><span class="pb">${esc(p.band)}</span>${esc(p.name)} \u2014 ${esc(p.tier)}</div>`).join('')}</div>
       ${d.source ? `<div class="d-src src"><a href="${esc(d.source)}" target="_blank" rel="noopener">Source <span class="arr">&rarr;</span></a></div>` : ''}`;
+    if(probe) probe.textContent = 'DETAIL: OPEN ' + d.name;
     back.classList.add('open'); det.setAttribute('aria-hidden','false');
     document.body.style.overflow = 'hidden'; panel.scrollTop = 0;
     document.getElementById('dclose').addEventListener('click', closeDetail);
@@ -753,6 +758,7 @@ buildHouse();
   }
   document.addEventListener('click', e => {
     if(e.target === back){ closeDetail(); return; }
+    if(probe) probe.textContent = 'DETAIL: CLICK SEEN';
     const hit = findCard(e.target);
     if(hit && hit !== 'panel' && hit !== 'link') openDetail(+hit.dataset.di);
   }, true);
