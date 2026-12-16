@@ -325,10 +325,12 @@
   #detail{position:fixed;inset:0;z-index:61;display:flex;align-items:flex-end;justify-content:center;
     pointer-events:none}
   #dpanel{background:linear-gradient(180deg,#0d1b21,#081318);border:1px solid rgba(94,232,242,.35);
-    border-bottom:none;width:min(760px,100%);max-height:88vh;overflow-y:auto;pointer-events:auto;
-    transform:translateY(24px);opacity:0;transition:transform .28s ease,opacity .28s ease;
+    border-bottom:none;width:min(760px,100%);max-height:88vh;overflow-y:auto;
+    transform:translateY(24px);opacity:0;visibility:hidden;pointer-events:none;
+    transition:transform .28s ease,opacity .28s ease,visibility 0s linear .28s;
     padding:26px 26px 34px;box-shadow:0 -18px 60px rgba(0,0,0,.5)}
-  #dback.open + #detail #dpanel{transform:none;opacity:1}
+  #dback.open + #detail #dpanel{transform:none;opacity:1;visibility:visible;pointer-events:auto;
+    transition:transform .28s ease,opacity .28s ease}
   #dclose{position:sticky;top:0;float:right;background:none;border:1px solid var(--line);color:var(--text);
     font-family:SoftwareTester7,monospace;font-size:11px;letter-spacing:.14em;padding:7px 12px;cursor:pointer}
   #dclose:hover{border-color:var(--accent);color:var(--accent)}
