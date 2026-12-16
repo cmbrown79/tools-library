@@ -218,7 +218,7 @@
   /* ledger, not grid */
   .grid{display:flex;flex-direction:column;gap:0;margin-top:26px;border-top:1px solid var(--line)}
   .card{background:none;border:none;border-bottom:1px solid var(--line);border-radius:0;
-    padding:20px 4px;display:grid;grid-template-columns:92px 1fr 118px;gap:20px;align-items:start}
+    padding:20px 4px;display:grid;grid-template-columns:92px minmax(0,1fr) 128px;gap:20px;align-items:start}
   .card .head{display:contents}
   .card .rank{font-size:44px;color:rgba(168,199,208,.4);min-width:0}
   .card .score{margin:0;text-align:right}
@@ -227,7 +227,7 @@
   .card .job{-webkit-line-clamp:3;font-size:14.5px;margin-top:6px}
   .card .bars{max-width:560px}
   .card .note{max-width:760px}
-  .card.opener{grid-template-columns:110px 1fr 132px;padding:28px 4px;
+  .card.opener{grid-template-columns:110px minmax(0,1fr) 152px;padding:28px 4px;
     background:linear-gradient(120deg,rgba(94,232,242,.07),transparent 60%)}
   .card.opener .rank{font-size:76px;color:var(--accent)}
   .card.opener .name{font-size:27px;text-transform:uppercase;letter-spacing:-.01em;overflow-wrap:anywhere}
@@ -311,6 +311,7 @@
   .src a:hover .arr{transform:translateX(4px)}
   /* Effect: 3D tilt (Liu micro-transitions #1) — applied by JS, fine pointers only */
   .card.tilting{transition:transform .12s ease-out;will-change:transform}
+  @media (max-width:1000px){ .card.opener{grid-template-columns:84px minmax(0,1fr) 128px} .card.opener .rank{font-size:52px} .card.opener .score b{font-size:38px} .card.r2 .score b,.card.r3 .score b{font-size:32px} }
   @media (prefers-reduced-motion: reduce){
     .stats .stat b,.skl i,body:not(.fx-done) .grid .card{animation:none}
     .rv{opacity:1;transform:none;clip-path:none;transition:none}
