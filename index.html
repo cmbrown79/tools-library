@@ -741,12 +741,21 @@ buildHouse();
     back.classList.remove('open'); det.setAttribute('aria-hidden','true');
     document.body.style.overflow = '';
   }
+  function findCard(t){
+    let n = t;
+    while(n && n !== document){
+      if(n.dataset && n.dataset.di !== undefined && n.classList && n.classList.contains('card')) return n;
+      if(n.id === 'dpanel') return 'panel';
+      if(n.tagName === 'A') return 'link';
+      n = n.parentElement;
+    }
+    return null;
+  }
   document.addEventListener('click', e => {
-    if(e.target.closest('#dpanel a')) return;
     if(e.target === back){ closeDetail(); return; }
-    const card = e.target.closest('.card[data-di]');
-    if(card && !e.target.closest('a')) openDetail(+card.dataset.di);
-  });
+    const hit = findCard(e.target);
+    if(hit && hit !== 'panel' && hit !== 'link') openDetail(+hit.dataset.di);
+  }, true);
   document.addEventListener('keydown', e => {
     if(e.key === 'Escape') closeDetail();
     if((e.key === 'Enter' || e.key === ' ') && document.activeElement?.matches?.('.card[data-di]')){
