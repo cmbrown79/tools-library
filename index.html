@@ -290,8 +290,8 @@
     shelf is the full book — every model we have used, tested, or seriously evaluated, across all eras.
     <strong>Drag the weights and each shelf re-ranks under your priorities.</strong></p>
     <div class="stats">
-      <div class="stat"><b>569</b><span>tools in the working library</span></div>
-      <div class="stat"><b>586</b><span>graded in the full book</span></div>
+      <div class="stat"><b>666</b><span>tools in the working library</span></div>
+      <div class="stat"><b>683</b><span>graded in the full book</span></div>
       <div class="stat"><b>162</b><span>on this page</span></div>
       <div class="stat"><b>66</b><span>models — the full shelf, all eras</span></div>
       <div class="stat"><b>48</b><span>are our own house stack</span></div>
@@ -317,7 +317,7 @@
   <section class="panel" aria-label="Rubric">
     <h2>The rubric</h2>
     <p class="sub">Each entry is scored 1&ndash;5 on five dimensions. The weights below start at ours — Leverage and Fit count most,
-    because a thing earns its place by multiplying work that matters here. Set them your way; every shelf re-sorts live. One weakness, in plain sight: the ceiling is crowded — <strong>ten entries tie at 56 of 60</strong>, because five whole-number grades can't separate the very top. This page shows the tie rather than hiding it; the finer re-grade is the next pass.</p>
+    because a thing earns its place by multiplying work that matters here. Set them your way; every shelf re-sorts live. Grades carry one decimal: the rubric's own tie-break — Proof first, then Fit — is folded into the grade itself, so entries the weighted sum ties are separated by the dimensions already trusted to break ties. The very top still crowds — the leading entries share near-identical profiles — but the tie is now measured, not hidden.</p>
     <div class="sliders" id="sliders"></div>
     <div class="row">
       <button class="reset" id="resetW">Reset to our weights</button>
@@ -404,7 +404,8 @@ $('#deptChips').appendChild(stackChip);
 
 $('#search').addEventListener('input', e=>{ state.q = e.target.value.toLowerCase().trim(); render(); });
 
-function total(d){ return DIMS.reduce((s,x)=> s + d[x.k]*x.w, 0); }
+function total(d){ return DIMS.reduce((s,x)=> s + d[x.k]*x.w, 0) + (d.P*5 + d.F)/100; }
+function fmt(t){ return (Math.round(t*10)/10).toFixed(1); }
 function maxTotal(){ return 5 * DIMS.reduce((s,x)=> s + x.w, 0); }
 
 function band(t){ return t>=54 ? 'Top shelf' : t>=49 ? 'Strong shelf' : t>=44 ? 'Working shelf' : t>=36 ? 'Low shelf' : 'Bottom shelf'; }
@@ -430,7 +431,7 @@ function card(d){
       <div style="min-width:0">
         <div class="name">${esc(d.name)}${houseBadge(d)}</div>
         <div class="dept">${d.dept} · ${d.kind}</div>
-        ${d.rank<=3?`<div><span class="band">${band(d.t)} — ${d.t} of ${maxTotal()}</span></div>`:''}
+        ${d.rank<=3?`<div><span class="band">${band(d.t)} — ${fmt(d.t)} of ${maxTotal()}</span></div>`:''}
         <div class="job">${d.rank<=3?'<span class="what">What it does</span>':''}${esc(d.job)}</div>
         <div class="bars">${DIMS.map(x=>`
           <div class="bar">${x.name}<div class="track"><div class="fill" style="width:${d[x.k]*20}%"></div></div><span class="v">${d[x.k]}/5</span></div>`).join('')}
@@ -438,7 +439,7 @@ function card(d){
         ${d.note?`<div class="note">${esc(d.note)}</div>`:''}
         ${d.source?`<div class="src"><a href="${d.source}" target="_blank" rel="noopener">Source &rarr;</a></div>`:''}
       </div>
-      <div class="score"><b>${d.t}</b><span>of ${maxTotal()}</span></div>
+      <div class="score"><b>${fmt(d.t)}</b><span>of ${maxTotal()}</span></div>
     </article>`;
 }
 function render(){
@@ -461,9 +462,9 @@ function render(){
     out += `<section class="kind" id="shelf-${k}">
       <div class="ghost">${idx}</div>
       <span class="sec-chip">Section ${idx}</span>
-      <h3>${k==='Hardware'?'Hardware':k+'s'} <span class="n">${vis.length} of ${rows.length} shown · top score ${rows[0].t} of ${maxTotal()}</span></h3>
+      <h3>${k==='Hardware'?'Hardware':k+'s'} <span class="n">${vis.length} of ${rows.length} shown · top score ${fmt(rows[0].t)} of ${maxTotal()}</span></h3>
       <p class="kdef">${KIND_DEF[k]}</p>
-      <p class="shelfstory">This shelf holds <strong>${rows.length} graded ${k==='Hardware'?'entries':k.toLowerCase()+'s'}</strong>${hs?`, <strong>${hs} of them carry a house badge</strong> — built here, or on the bench`:''}. It opens with <strong>${esc(rows[0].name)}</strong> at ${rows[0].t} of ${maxTotal()}, and the telling shortens as the scores fall. That gradient is the point: the top of the shelf is where the weight is. Scores on this shelf run <strong>${rows[0].t} down to ${rows[rows.length-1].t}</strong>, median ${rows[Math.floor(rows.length/2)].t}.</p><p class=\"essay\">${SHELF_ESSAY[k]||''}</p>
+      <p class="shelfstory">This shelf holds <strong>${rows.length} graded ${k==='Hardware'?'entries':k.toLowerCase()+'s'}</strong>${hs?`, <strong>${hs} of them carry a house badge</strong> — built here, or on the bench`:''}. It opens with <strong>${esc(rows[0].name)}</strong> at ${fmt(rows[0].t)} of ${maxTotal()}, and the telling shortens as the scores fall. That gradient is the point: the top of the shelf is where the weight is. Scores on this shelf run <strong>${fmt(rows[0].t)} down to ${fmt(rows[rows.length-1].t)}</strong>, median ${fmt(rows[Math.floor(rows.length/2)].t)}.</p><p class=\"essay\">${SHELF_ESSAY[k]||''}</p>
       <div class="grid">${vis.map(card).join('')}</div></section>`;
   });
   $('#count').textContent = `Showing ${shown} of ${DATA.length} — each shelf ranked under the current weights`;
@@ -492,10 +493,10 @@ function buildFeature(){
     <p class="f-deck">${esc(deck)}</p>
     ${body?`<p class="f-body">${esc(body)}</p>`:''}
     ${d.note?`<p class="f-note">${esc(d.note)}</p>`:''}
-    <p class="f-body"><strong>Why it leads:</strong> top marks in ${strong.length?strong.join(', '):'no single dimension'}; its softest dimension is ${weak.name} at ${d[weak.k]}/5. It sits ${d.t-med} points above the median entry on these shelves${ties>1?` — and it shares the ceiling with ${ties-1} other ${ties===2?'entry':'entries'} at ${d.t}, the tie the rubric names openly.`:'.'}</p>
+    <p class="f-body"><strong>Why it leads:</strong> top marks in ${strong.length?strong.join(', '):'no single dimension'}; its softest dimension is ${weak.name} at ${d[weak.k]}/5. It sits ${fmt(d.t-med)} points above the median entry on these shelves${ties>1?` — and it shares the ceiling with ${ties-1} other ${ties===2?'entry':'entries'} at ${fmt(d.t)}, the tie the rubric names openly.`:'.'}</p>
     <div class="specstrip">
       ${DIMS.map(x=>`<div class="sp">${x.name}<b>${d[x.k]} / 5</b></div>`).join('')}
-      <div class="sp hot">Total<b>${d.t} / ${maxTotal()}</b></div>
+      <div class="sp hot">Total<b>${fmt(d.t)} / ${maxTotal()}</b></div>
       <div class="sp">Field<b>${pct}% of max</b></div>
       <div class="sp hot">Grade<b>${band(d.t)}</b></div>
     </div>
@@ -510,7 +511,7 @@ function buildTOC(){
       <div class="toc-no">00</div>
       <div class="toc-name">The House — Stack &amp; Bench<span class="toc-top">Stack opens with ${esc(hr.name)}</span></div>
       <div class="toc-meta">27 built here<br>21 in service</div>
-      <div class="toc-score">${hr.t}</div></div>`;
+      <div class="toc-score">${fmt(hr.t)}</div></div>`;
   KIND_ORDER.forEach(k=>{
     const rs = DATA.filter(d=>d.kind===k).map(d=>({...d, t: total(d)})).sort((a,b)=> b.t - a.t || b.P - a.P || a.name.localeCompare(b.name));
     if(!rs.length) return;
@@ -519,7 +520,7 @@ function buildTOC(){
       <div class="toc-no">${idx}</div>
       <div class="toc-name">${k==='Hardware'?'Hardware':k+'s'}<span class="toc-top">Opens with ${esc(rs[0].name)}</span></div>
       <div class="toc-meta">${rs.length} graded<br>${rs.filter(d=>d.resident).length} house stack</div>
-      <div class="toc-score">${rs[0].t}</div></div>`;
+      <div class="toc-score">${fmt(rs[0].t)}</div></div>`;
   });
   el.innerHTML = `<div class="toc-head"><h2>Contents</h2><span class="toc-sub">Nine shelves, plus the house stack — everything that is ours, stood together. Tap a shelf to go to it.</span></div>${rows}`;
 }
@@ -535,14 +536,14 @@ function buildHouse(){
   el.innerHTML = `
     <div class="ghost">${stack.length}</div>
     <span class="sec-chip">Section 00 — Ours</span>
-    <h3>The House Stack <span class="n">${stack.length} entries · built here · top score ${stack[0].t} of ${maxTotal()}</span></h3>
+    <h3>The House Stack <span class="n">${stack.length} entries · built here · top score ${fmt(stack[0].t)} of ${maxTotal()}</span></h3>
     <p class="kdef">What we made — the custom layer: Rio's skills, the Hermes layer, and the bridges and systems this shop wired for itself.</p>
     <p class="shelfstory">Nineteen of these are <strong>Rio custom skills</strong> — each one a lesson written down as a loaded habit, from reading a system back before calling work done, to never inventing a constraint and calling it the boss's. Around them stand the <strong>Hermes layer</strong> on the Pro, the <strong>bridge</strong> that passes work between Hermes and Claude Code, the <strong>fleet wiring</strong>, and the systems underneath. If you want to know what theCR8Fconclave actually is, technically, it is this shelf.</p>
     <div class="grid">${ledger(stack)}</div>
     <div class="bench-opener">
       <div class="ghost">${bench.length}</div>
       <span class="sec-chip bench-chip">The Bench — In Service</span>
-      <h3>The House Bench <span class="n">${bench.length} entries · not ours · used here every day · top score ${bench[0].t} of ${maxTotal()}</span></h3>
+      <h3>The House Bench <span class="n">${bench.length} entries · not ours · used here every day · top score ${fmt(bench[0].t)} of ${maxTotal()}</span></h3>
       <p class="kdef">What we use — other people's agents, platforms and tools that this shop runs on, graded by the same rubric and badged differently, because the difference matters.</p>
       <p class="shelfstory">The bench is not a lesser shelf; it is where the leverage lives. <strong>Claude Code</strong> and <strong>Codex</strong> do the heavy building, <strong>Stripe</strong> takes the money, <strong>three.js</strong> renders the living pages. We didn't make any of it — and this shop would stop without it. Stack is what we are. Bench is what we stand on.</p>
     </div>
