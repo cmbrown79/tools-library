@@ -314,8 +314,6 @@
   @media (max-width:1000px){ .card.opener{grid-template-columns:84px minmax(0,1fr) 128px} .card.opener .rank{font-size:52px} .card.opener .score b{font-size:38px} .card.r2 .score b,.card.r3 .score b{font-size:32px} }
 
   /* ============ v18 — entry detail view ============ */
-  #dprobe{position:fixed;left:10px;bottom:10px;z-index:99;background:#0d1b21;border:1px solid var(--accent);color:var(--accent);font-family:SoftwareTester7,monospace;font-size:10px;letter-spacing:.12em;padding:5px 9px}
-
   .card{cursor:pointer}
   .card::after{content:'DETAIL +';position:absolute;right:10px;bottom:8px;font-family:SoftwareTester7,monospace;
     font-size:9.5px;letter-spacing:.16em;color:var(--faint);opacity:.55}
@@ -526,7 +524,7 @@ function houseBadge(d){ if(!d.resident) return ''; return isStack(d) ? '<span cl
 function esc(t){ return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function card(d){
   const cls = d.rank===1 ? 'opener first' : (d.rank===2 ? 'r2' : (d.rank===3 ? 'r3' : 'deep'));
-  return `<article class="card ${cls}" data-di="${DATA.indexOf(d)}" tabindex="0" role="button" aria-label="Entry details">
+  return `<article class="card ${cls}" data-dn="${encodeURIComponent(d.name)}" tabindex="0" role="button" aria-label="Entry details">
       <div class="rank">${d.band||String(d.rank).padStart(2,'0')}</div>
       <div style="min-width:0">
         <div class="name">${esc(d.name)}${houseBadge(d)}</div>
@@ -704,7 +702,6 @@ buildHouse();
 </script>
 
 <div id="dback"></div>
-<div id="dprobe">DETAIL: BOOT</div>
 <div id="detail" aria-hidden="true"><div id="dpanel" role="dialog" aria-modal="true"></div></div>
 
 <script>
@@ -719,9 +716,7 @@ buildHouse();
   const grade = d => (tot(d) + (d.P*5 + d.F)/100).toFixed(1);
   const back = document.getElementById('dback'), det = document.getElementById('detail'),
         panel = document.getElementById('dpanel');
-  const probe = document.getElementById('dprobe'); if(probe) probe.textContent = 'DETAIL: READY';
-  function openDetail(i){
-    const d = DATA[i]; if(probe) probe.textContent = 'DETAIL: OPEN i=' + i + ' d=' + (d ? d.name : 'NONE');
+  function openDetail(d){
     if(!d) return;
     try {
     const peers = DATA.filter(x => x.cluster === d.cluster)
@@ -739,11 +734,10 @@ buildHouse();
       <div class="d-sec">Its peer cluster \u2014 ${esc(d.cluster)}</div>
       <div class="d-peers">${peers.map(p => `<div class="${p === d ? 'me' : ''}"><span class="pb">${esc(p.band)}</span>${esc(p.name)} \u2014 ${esc(p.tier)}</div>`).join('')}</div>
       ${d.source ? `<div class="d-src src"><a href="${esc(d.source)}" target="_blank" rel="noopener">Source <span class="arr">&rarr;</span></a></div>` : ''}`;
-    if(probe) probe.textContent = 'DETAIL: OPEN ' + d.name;
     back.classList.add('open'); det.setAttribute('aria-hidden','false');
     document.body.style.overflow = 'hidden'; panel.scrollTop = 0;
     document.getElementById('dclose').addEventListener('click', closeDetail);
-    } catch(err){ if(probe) probe.textContent = 'DETAIL: ERR ' + err.message; }
+    } catch(err){ /* detail view failed to build; card grid unaffected */ }
   }
   function closeDetail(){
     back.classList.remove('open'); det.setAttribute('aria-hidden','true');
@@ -752,7 +746,7 @@ buildHouse();
   function findCard(t){
     let n = t;
     while(n && n !== document){
-      if(n.dataset && n.dataset.di !== undefined && n.classList && n.classList.contains('card')) return n;
+      if(n.dataset && n.dataset.dn !== undefined && n.classList && n.classList.contains('card')) return n;
       if(n.id === 'dpanel') return 'panel';
       if(n.tagName === 'A') return 'link';
       n = n.parentElement;
@@ -762,19 +756,18 @@ buildHouse();
   document.addEventListener('click', e => {
     if(e.target === back){ closeDetail(); return; }
     const hit = findCard(e.target);
-    if(probe) probe.textContent = 'DETAIL: CLICK hit=' + (hit && hit.dataset ? hit.dataset.di : String(hit));
-    if(hit && hit !== 'panel' && hit !== 'link') openDetail(+hit.dataset.di);
+    if(hit && hit !== 'panel' && hit !== 'link') openDetail(DATA.find(x => x.name === decodeURIComponent(hit.dataset.dn)));
   }, true);
   document.addEventListener('keydown', e => {
     if(e.key === 'Escape') closeDetail();
-    if((e.key === 'Enter' || e.key === ' ') && document.activeElement?.matches?.('.card[data-di]')){
-      e.preventDefault(); openDetail(+document.activeElement.dataset.di);
+    if((e.key === 'Enter' || e.key === ' ') && document.activeElement?.matches?.('.card[data-dn]')){
+      e.preventDefault(); openDetail(DATA.find(x => x.name === decodeURIComponent(document.activeElement.dataset.dn)));
     }
   });
   const plate = document.querySelector('.plate');
   if(plate){ const i = DATA.findIndex(x => x.name.startsWith('Modern Web Guidance'));
     if(i >= 0){ plate.style.cursor = 'pointer';
-      plate.addEventListener('click', e => { if(!e.target.closest('a')) openDetail(i); }); } }
+      plate.addEventListener('click', e => { if(!e.target.closest('a')) openDetail(DATA[i]); }); } }
 })();
 </script>
 </body>
