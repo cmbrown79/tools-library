@@ -721,7 +721,9 @@ buildHouse();
         panel = document.getElementById('dpanel');
   const probe = document.getElementById('dprobe'); if(probe) probe.textContent = 'DETAIL: READY';
   function openDetail(i){
-    const d = DATA[i]; if(!d) return;
+    const d = DATA[i]; if(probe) probe.textContent = 'DETAIL: OPEN i=' + i + ' d=' + (d ? d.name : 'NONE');
+    if(!d) return;
+    try {
     const peers = DATA.filter(x => x.cluster === d.cluster)
       .sort((a,b) => a.crank - b.crank || a.ord - b.ord);
     panel.innerHTML = `
@@ -741,6 +743,7 @@ buildHouse();
     back.classList.add('open'); det.setAttribute('aria-hidden','false');
     document.body.style.overflow = 'hidden'; panel.scrollTop = 0;
     document.getElementById('dclose').addEventListener('click', closeDetail);
+    } catch(err){ if(probe) probe.textContent = 'DETAIL: ERR ' + err.message; }
   }
   function closeDetail(){
     back.classList.remove('open'); det.setAttribute('aria-hidden','true');
@@ -758,8 +761,8 @@ buildHouse();
   }
   document.addEventListener('click', e => {
     if(e.target === back){ closeDetail(); return; }
-    if(probe) probe.textContent = 'DETAIL: CLICK SEEN';
     const hit = findCard(e.target);
+    if(probe) probe.textContent = 'DETAIL: CLICK hit=' + (hit && hit.dataset ? hit.dataset.di : String(hit));
     if(hit && hit !== 'panel' && hit !== 'link') openDetail(+hit.dataset.di);
   }, true);
   document.addEventListener('keydown', e => {
