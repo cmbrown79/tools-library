@@ -312,6 +312,52 @@
   /* Effect: 3D tilt (Liu micro-transitions #1) — applied by JS, fine pointers only */
   .card.tilting{transition:transform .12s ease-out;will-change:transform}
   @media (max-width:1000px){ .card.opener{grid-template-columns:84px minmax(0,1fr) 128px} .card.opener .rank{font-size:52px} .card.opener .score b{font-size:38px} .card.r2 .score b,.card.r3 .score b{font-size:32px} }
+
+  /* ============ v18 — entry detail view ============ */
+  .card{cursor:pointer}
+  .card::after{content:'DETAIL +';position:absolute;right:10px;bottom:8px;font-family:SoftwareTester7,monospace;
+    font-size:9.5px;letter-spacing:.16em;color:var(--faint);opacity:.55}
+  .card{position:relative}
+  .card:hover::after{color:var(--accent);opacity:1}
+  #dback{position:fixed;inset:0;background:rgba(2,8,10,.72);backdrop-filter:blur(3px);z-index:60;
+    opacity:0;pointer-events:none;transition:opacity .25s ease}
+  #dback.open{opacity:1;pointer-events:auto}
+  #detail{position:fixed;inset:0;z-index:61;display:flex;align-items:flex-end;justify-content:center;
+    pointer-events:none}
+  #dpanel{background:linear-gradient(180deg,#0d1b21,#081318);border:1px solid rgba(94,232,242,.35);
+    border-bottom:none;width:min(760px,100%);max-height:88vh;overflow-y:auto;pointer-events:auto;
+    transform:translateY(24px);opacity:0;transition:transform .28s ease,opacity .28s ease;
+    padding:26px 26px 34px;box-shadow:0 -18px 60px rgba(0,0,0,.5)}
+  #dback.open + #detail #dpanel{transform:none;opacity:1}
+  #dclose{position:sticky;top:0;float:right;background:none;border:1px solid var(--line);color:var(--text);
+    font-family:SoftwareTester7,monospace;font-size:11px;letter-spacing:.14em;padding:7px 12px;cursor:pointer}
+  #dclose:hover{border-color:var(--accent);color:var(--accent)}
+  .d-kicker{font-family:SoftwareTester7,monospace;font-size:10.5px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase}
+  .d-name{font-size:clamp(24px,4.5vw,34px);font-weight:900;line-height:1.12;letter-spacing:-.01em;margin:8px 0 4px;overflow-wrap:anywhere}
+  .d-meta{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.07em}
+  .d-tier{margin:16px 0 4px;font-size:15px}
+  .d-tier b{color:var(--accent);font-size:22px}
+  .d-job{font-size:16px;line-height:1.7;color:var(--text);margin:14px 0 0}
+  .d-sec{font-family:SoftwareTester7,monospace;font-size:10.5px;letter-spacing:.18em;color:var(--faint);
+    text-transform:uppercase;margin:24px 0 8px;border-top:1px dashed var(--line);padding-top:16px}
+  .d-dim{display:grid;grid-template-columns:110px 1fr 26px;gap:12px;align-items:center;margin:7px 0;font-size:13px}
+  .d-dim .dt{height:6px;background:rgba(218,247,249,.09);border-radius:3px;overflow:hidden}
+  .d-dim .df{height:100%;background:linear-gradient(90deg,var(--accent),var(--violet))}
+  .d-dim .dv{text-align:right;color:var(--text);font-weight:700}
+  .d-dim .dm{grid-column:1 / -1;color:var(--faint);font-size:12px;margin-top:-4px}
+  .d-note{font-size:14.5px;line-height:1.65;color:var(--muted)}
+  .d-peers{font-size:14px;line-height:1.9;color:var(--muted)}
+  .d-peers .me{color:var(--text);font-weight:700}
+  .d-peers .pb{font-family:SoftwareTester7,monospace;font-size:11px;color:var(--faint);margin-right:8px}
+  .d-src{margin-top:22px}
+  @media (max-width:760px){
+    .card .rank{font-size:22px} .card.opener .rank{font-size:30px}
+    .card.r2 .rank,.card.r3 .rank{font-size:26px}
+    .card .score b{font-size:22px} .card.opener .score b{font-size:27px}
+    .card.r2 .score b,.card.r3 .score b{font-size:24px}
+    #dpanel{padding:20px 18px 30px;max-height:92vh}
+    .d-dim{grid-template-columns:92px 1fr 22px;gap:9px}
+  }
   @media (prefers-reduced-motion: reduce){
     .stats .stat b,.skl i,body:not(.fx-done) .grid .card{animation:none}
     .rv{opacity:1;transform:none;clip-path:none;transition:none}
@@ -478,7 +524,7 @@ function houseBadge(d){ if(!d.resident) return ''; return isStack(d) ? '<span cl
 function esc(t){ return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function card(d){
   const cls = d.rank===1 ? 'opener first' : (d.rank===2 ? 'r2' : (d.rank===3 ? 'r3' : 'deep'));
-  return `<article class="card ${cls}">
+  return `<article class="card ${cls}" data-di="${DATA.indexOf(d)}" tabindex="0" role="button" aria-label="Entry details">
       <div class="rank">${d.band||String(d.rank).padStart(2,'0')}</div>
       <div style="min-width:0">
         <div class="name">${esc(d.name)}${houseBadge(d)}</div>
@@ -652,6 +698,65 @@ buildHouse();
       document.querySelectorAll('.card.tilting').forEach(function(o){ o.style.transform=''; o.classList.remove('tilting'); });
     }, true);
   }
+})();
+</script>
+
+<div id="dback"></div>
+<div id="detail" aria-hidden="true"><div id="dpanel" role="dialog" aria-modal="true"></div></div>
+
+<script>
+(function(){
+  const DIMS = [['L','Leverage','Multiplies work that matters here — the wider it reaches, the higher it scores.'],
+    ['F','Fit','A live lane in this shop depends on it today.'],
+    ['C','Craft','The quality of the workmanship — its checks demonstrably change outcomes.'],
+    ['R','Readiness','In place and usable with zero friction.'],
+    ['P','Proof','Evidence it works — production use with real output at the top.']];
+  const esc = t => String(t ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const tot = d => d.L*3 + d.F*3 + d.C*2 + d.R*2 + d.P*2;
+  const grade = d => (tot(d) + (d.P*5 + d.F)/100).toFixed(1);
+  const back = document.getElementById('dback'), det = document.getElementById('detail'),
+        panel = document.getElementById('dpanel');
+  function openDetail(i){
+    const d = DATA[i]; if(!d) return;
+    const peers = DATA.filter(x => x.cluster === d.cluster)
+      .sort((a,b) => a.crank - b.crank || a.ord - b.ord);
+    panel.innerHTML = `
+      <button id="dclose" type="button">CLOSE \u2715</button>
+      <div class="d-kicker">${esc(d.kind)} \u00b7 ${esc(d.dept)}${d.resident ? ' \u00b7 House ' + (isStack(d) ? 'Stack' : 'Bench') : ''}</div>
+      <div class="d-name">${esc(d.name)}</div>
+      <div class="d-tier"><b>${esc(d.tier)}</b> \u2014 ${grade(d)} of 60 \u00b7 band ${esc(d.band)} of ${d.csize} in its peer cluster</div>
+      <p class="d-job">${esc(d.job)}</p>
+      <div class="d-sec">The profile behind the tier</div>
+      ${DIMS.map(([k,n,m]) => `<div class="d-dim"><span>${n}</span><span class="dt"><span class="df" style="display:block;width:${d[k]*20}%"></span></span><span class="dv">${d[k]}</span><span class="dm">${m}</span></div>`).join('')}
+      <div class="d-sec">The evidence</div>
+      <p class="d-note">${esc(d.note)}</p>
+      <div class="d-sec">Its peer cluster \u2014 ${esc(d.cluster)}</div>
+      <div class="d-peers">${peers.map(p => `<div class="${p === d ? 'me' : ''}"><span class="pb">${esc(p.band)}</span>${esc(p.name)} \u2014 ${esc(p.tier)}</div>`).join('')}</div>
+      ${d.source ? `<div class="d-src src"><a href="${esc(d.source)}" target="_blank" rel="noopener">Source <span class="arr">&rarr;</span></a></div>` : ''}`;
+    back.classList.add('open'); det.setAttribute('aria-hidden','false');
+    document.body.style.overflow = 'hidden'; panel.scrollTop = 0;
+    document.getElementById('dclose').addEventListener('click', closeDetail);
+  }
+  function closeDetail(){
+    back.classList.remove('open'); det.setAttribute('aria-hidden','true');
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('click', e => {
+    if(e.target.closest('#dpanel a')) return;
+    if(e.target === back){ closeDetail(); return; }
+    const card = e.target.closest('.card[data-di]');
+    if(card && !e.target.closest('a')) openDetail(+card.dataset.di);
+  });
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape') closeDetail();
+    if((e.key === 'Enter' || e.key === ' ') && document.activeElement?.matches?.('.card[data-di]')){
+      e.preventDefault(); openDetail(+document.activeElement.dataset.di);
+    }
+  });
+  const plate = document.querySelector('.plate');
+  if(plate){ const i = DATA.findIndex(x => x.name.startsWith('Modern Web Guidance'));
+    if(i >= 0){ plate.style.cursor = 'pointer';
+      plate.addEventListener('click', e => { if(!e.target.closest('a')) openDetail(i); }); } }
 })();
 </script>
 </body>
