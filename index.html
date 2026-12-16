@@ -314,13 +314,13 @@
   }
 
   /* ============ v12 — Verge/Polygon dial-up (one notch, tokens unchanged) ============ */
-  h1{letter-spacing:-.03em;line-height:.92;text-shadow:.045em .045em 0 rgba(219,82,187,.32)}
+  h1{letter-spacing:-.03em;line-height:.92;text-shadow:.06em .06em 0 rgba(219,82,187,.5)}
   section.kind h3::before{content:'';display:inline-block;width:.42em;height:.78em;margin-right:.28em;
     background:var(--accent);transform:skewX(-14deg);vertical-align:-.06em}
   #toc h2::before{content:'';display:inline-block;width:.42em;height:.78em;margin-right:.28em;
     background:var(--accent2);transform:skewX(-14deg);vertical-align:-.06em}
   .sec-chip{clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
-  .stats .stat{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+  .stats .stat{clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%)}
 </style>
 </head>
 <body>
@@ -614,6 +614,10 @@ buildHouse();
     });
   }
   tag();
+  /* Fail-open: no head stays hidden if the observer never fires */
+  [1600, 3500].forEach(function(t){ setTimeout(function(){
+    document.querySelectorAll('.rv:not(.in)').forEach(function(el){ el.classList.add('in'); });
+  }, t); });
   var mo = new MutationObserver(function(){ tag(); });
   ['shelves','house','feature'].forEach(function(id){
     var n = document.getElementById(id); if (n) mo.observe(n, {childList:true, subtree:true});
