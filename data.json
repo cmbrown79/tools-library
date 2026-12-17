@@ -1472,7 +1472,7 @@
   "tied": 1
  },
  {
-  "name": "Hermes skills (umbrella — explosion still owed)",
+  "name": "Hermes skills",
   "job": "The skill library of the Hermes harness: dozens of SKILL.md capability files the agent loads on demand — messaging, computer use, research, building and more.",
   "source": "",
   "cat": "C2",
